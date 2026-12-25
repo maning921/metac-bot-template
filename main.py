@@ -731,9 +731,9 @@ if __name__ == "__main__":
                 model="openrouter/nvidia/nemotron-3.5-lightning:free",
                 temperature=0.0,
                 timeout=120,
-                allowed_tries=2,
-            ),
-        },
+                    allowed_tries=2,
+                    ),
+    },
     )
 
     # Per-mode tournament URL shown in the summary banner footer. These
