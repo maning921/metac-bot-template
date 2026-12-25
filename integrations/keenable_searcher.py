@@ -42,7 +42,7 @@ class KeenableSearcher:
             "Accept": "application/json",
             "X-Keenable-Title": APP_TITLE,
         }
-                payload = {"query": query, "max_results": self.max_results}
+        payload = {"query": query, "max_results": self.max_results}
         if self.api_key:
             headers["X-API-Key"] = self.api_key
         import time
