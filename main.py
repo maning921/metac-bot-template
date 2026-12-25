@@ -712,23 +712,28 @@ if __name__ == "__main__":
     # uncomment and edit to pin specific models.
     template_bot = SpringTemplateBot2027(
         research_reports_per_question=1,
-        predictions_per_research_report=5,
+        predictions_per_research_report=2,
         use_research_summary_to_forecast=False,
         publish_reports_to_metaculus=publish_to_metaculus,
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
-        # llms={
-        #     "default": GeneralLlm(
-        #         model="openrouter/anthropic/claude-opus-5.5",
-        #         temperature=0.3,
-        #         timeout=160,
-        #         allowed_tries=2,
-        #     ),
-        #     "summarizer": "openrouter/anthropic/claude-haiku-5.5",
-        #     "researcher": "asknews/news-summaries",
-        #     "parser": "openrouter/anthropic/claude-haiku-5.5",
-        # },
+        llms={
+            "default": GeneralLlm(
+                model="openrouter/nvidia/nemotron-3.5-lightning:free",
+                temperature=0.3,
+                timeout=160,
+                allowed_tries=2,
+        ),
+        "summarizer": "openrouter/nvidia/nemotron-3.5-lightning:free",
+        "researcher": "keenable",
+        "parser": GeneralLlm(
+                model="openrouter/nvidia/nemotron-3.5-lightning:free",
+                temperature=0.0,
+                timeout=120,
+                allowed_tries=2,
+            ),
+        },
     )
 
     # Per-mode tournament URL shown in the summary banner footer. These
@@ -747,7 +752,7 @@ if __name__ == "__main__":
     if run_mode == "tournament":
         seasonal_tournament_reports = asyncio.run(
             template_bot.forecast_on_tournament(
-                client.CURRENT_AI_COMPETITION_ID, return_exceptions=True
+                "spring-futureeval-2027", return_exceptions=True
             )
         )
         minibench_reports = asyncio.run(
