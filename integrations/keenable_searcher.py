@@ -1,8 +1,6 @@
 import asyncio
-import json
 import os
 from typing import Any
-from urllib.request import Request, urlopen
 
 PUBLIC_SEARCH_URL = "https://api.keenable.ai/v1/search/public"
 KEYED_SEARCH_URL = "https://api.keenable.ai/v1/search"
@@ -44,12 +42,24 @@ class KeenableSearcher:
             "Accept": "application/json",
             "X-Keenable-Title": APP_TITLE,
         }
-        payload = json.dumps(
-            {"query": query, "max_results": self.max_results}
-        ).encode("utf-8")
-        request = Request(url, data=payload, headers=headers, method="POST")
+                payload = {"query": query, "max_results": self.max_results}
         if self.api_key:
-            request.add_unredirected_header("X-API-Key", self.api_key)
-        with urlopen(request, timeout=self.timeout_seconds) as response:
-            body = json.loads(response.read().decode("utf-8"))
-        return [item for item in body["results"] if item.get("url")]
+            headers["X-API-Key"] = self.api_key
+        import time
+
+        import requests
+
+        last_error: Exception | None = None
+        for attempt in range(3):
+            try:
+                response = requests.post(
+                    url, json=payload, headers=headers, timeout=self.timeout_seconds
+                )
+                response.raise_for_status()
+                body = response.json()
+                return [item for item in body["results"] if item.get("url")]
+            except Exception as e:
+                last_error = e
+                time.sleep(1 + attempt)
+        raise last_error
+            
